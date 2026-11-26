@@ -1,0 +1,27 @@
+name: wayfinder
+base: ubuntu@26.04
+
+sdks:
+  # OpenCode 2.x. `latest/stable` still points at 1.x, so the track is pinned.
+  - name: opencode
+    channel: 2/stable
+
+  # Node.js, needed for `npx skills`.
+  - name: node
+
+  # In-project SDK (./skills-setup): installs Matt Pocock's skills for OpenCode.
+  - name: project-skills-setup
+
+actions:
+  # Start OpenCode in the project.
+  opencode: opencode "$@"
+
+  # Re-install every skill from the latest upstream version (overwrites local edits).
+  skills-reinstall: |
+    cd /project
+    npx --yes skills@latest add mattpocock/skills --agent opencode --skill '*' --yes --copy
+
+  # List the skills installed in the project.
+  skills-list: |
+    cd /project
+    npx --yes skills@latest list

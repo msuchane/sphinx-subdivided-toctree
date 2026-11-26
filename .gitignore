@@ -1,0 +1,2 @@
+# Workshop state file (per-machine, see `workshop launch`)
+.workshop.lock

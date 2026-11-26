@@ -1,0 +1,7 @@
+name: skills-setup
+version: "1.0"
+summary: Installs Matt Pocock's agent skills for OpenCode
+description: |
+  Runs once at workshop launch and installs every skill from
+  github.com/mattpocock/skills into the project's .agents/skills directory,
+  where OpenCode discovers them.

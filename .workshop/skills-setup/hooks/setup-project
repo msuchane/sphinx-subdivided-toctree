@@ -1,0 +1,22 @@
+#!/bin/bash
+# Runs as the `workshop` user in /project, after the project is mounted.
+# Installs every skill from mattpocock/skills, targeting the OpenCode agent
+# (project scope: ./.agents/skills, tracked by ./skills-lock.json).
+
+# Pick up PATH entries added by the node SDK.
+for f in /etc/profile.d/*.sh; do . "$f"; done
+
+cd /project
+
+# Don't clobber skills the user already installed or edited; refresh them with
+# `workshop run skills-reinstall` instead.
+if [ -d .agents/skills/wayfinder ]; then
+  echo "Matt Pocock's skills already installed, skipping."
+  exit 0
+fi
+
+npx --yes skills@latest add mattpocock/skills \
+  --agent opencode \
+  --skill '*' \
+  --yes \
+  --copy
