@@ -5,5 +5,6 @@
 :maxdepth: 3
 
 guide/index
+sibling/index
 unrelated
 ```

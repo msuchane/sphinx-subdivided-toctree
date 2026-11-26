@@ -1,4 +1,6 @@
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +13,11 @@ FIXTURES = Path(__file__).parent / "fixtures"
 SPHINX_BUILD = os.environ.get("SPHINX_BUILD", "sphinx-build")
 
 
+def fixture_python():
+    sibling_python = Path(SPHINX_BUILD).with_name("python")
+    return str(sibling_python) if sibling_python.is_file() else sys.executable
+
+
 def build_fixture(
     fixture,
     builder,
@@ -19,10 +26,12 @@ def build_fixture(
     warnings_as_errors=False,
     enabled=True,
     mode=None,
+    theme="canonical",
 ):
     variant = f"-{mode}" if mode else ""
     output = output_root / (
-        f"{fixture}-{builder}-{'enabled' if enabled else 'baseline'}{variant}"
+        f"{fixture}-{theme}-{builder}-"
+        f"{'enabled' if enabled else 'baseline'}{variant}"
     )
     command = [SPHINX_BUILD, "-b", builder]
     if warnings_as_errors:
@@ -30,42 +39,43 @@ def build_fixture(
     command.extend([str(FIXTURES / fixture), str(output)])
     env = os.environ.copy()
     env["NO_COLOR"] = "1"
+    env["SUBMENU_CAPTIONS_THEME"] = theme
     if not enabled:
         env["DISABLE_SUBMENU_CAPTIONS"] = "1"
     if mode is not None:
         env["NAVIGATION_FILTER_MODE"] = mode
-    package_parent = output_root / "isolated-packages"
-    canonical_package = package_parent / "canonical_sphinx"
-    if not canonical_package.exists():
-        sibling_python = Path(SPHINX_BUILD).with_name("python")
-        interpreter = str(sibling_python) if sibling_python.is_file() else sys.executable
-        installed_package = Path(
-            subprocess.check_output(
-                [
-                    interpreter,
-                    "-c",
-                    "import canonical_sphinx; print(canonical_sphinx.__path__[0])",
-                ],
-                text=True,
-            ).strip()
+    if theme == "canonical":
+        package_parent = output_root / "isolated-packages"
+        canonical_package = package_parent / "canonical_sphinx"
+        if not canonical_package.exists():
+            interpreter = fixture_python()
+            installed_package = Path(
+                subprocess.check_output(
+                    [
+                        interpreter,
+                        "-c",
+                        "import canonical_sphinx; print(canonical_sphinx.__path__[0])",
+                    ],
+                    text=True,
+                ).strip()
+            )
+            installed_metadata = Path(
+                subprocess.check_output(
+                    [
+                        interpreter,
+                        "-c",
+                        "import importlib.metadata; "
+                        "print(importlib.metadata.distribution('canonical-sphinx')._path)",
+                    ],
+                    text=True,
+                ).strip()
+            )
+            package_parent.mkdir()
+            shutil.copytree(installed_package, canonical_package)
+            shutil.copytree(installed_metadata, package_parent / installed_metadata.name)
+        env["PYTHONPATH"] = os.pathsep.join(
+            filter(None, [str(package_parent), env.get("PYTHONPATH", "")])
         )
-        installed_metadata = Path(
-            subprocess.check_output(
-                [
-                    interpreter,
-                    "-c",
-                    "import importlib.metadata; "
-                    "print(importlib.metadata.distribution('canonical-sphinx')._path)",
-                ],
-                text=True,
-            ).strip()
-        )
-        package_parent.mkdir()
-        shutil.copytree(installed_package, canonical_package)
-        shutil.copytree(installed_metadata, package_parent / installed_metadata.name)
-    env["PYTHONPATH"] = os.pathsep.join(
-        filter(None, [str(package_parent), env.get("PYTHONPATH", "")])
-    )
     result = subprocess.run(command, capture_output=True, text=True, env=env)
     assert result.returncode == 0, result.stdout + result.stderr
     return output, result
@@ -79,18 +89,23 @@ def output_file(output, builder, docname):
     return output / docname / "index.html"
 
 
-def read_sidebar(output, builder, docname):
+def read_sidebar(output, builder, docname, theme="canonical"):
     page = output_file(output, builder, docname)
     soup = BeautifulSoup(page.read_text(), "html.parser")
-    sidebar = soup.select_one(".sidebar-tree")
+    selector = (
+        ".sidebar-tree"
+        if theme == "canonical"
+        else "nav.p-side-navigation--raw-html"
+    )
+    sidebar = soup.select_one(selector)
     assert sidebar is not None, f"No sidebar found in {page}"
     return sidebar
 
 
-def assert_navigation_unchanged(output, baseline, builder):
+def assert_navigation_unchanged(output, baseline, builder, theme="canonical"):
     for docname in ["index", "guide/index", "guide/one", "unrelated"]:
-        assert str(read_sidebar(output, builder, docname)) == str(
-            read_sidebar(baseline, builder, docname)
+        assert str(read_sidebar(output, builder, docname, theme)) == str(
+            read_sidebar(baseline, builder, docname, theme)
         )
 
 
@@ -105,6 +120,8 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
         "guide/index",
         "guide/one",
         "guide/child/deep",
+        "guide/hidden",
+        "sibling/leaf",
         "unrelated",
     ]:
         sidebar = read_sidebar(output, builder, docname)
@@ -123,15 +140,18 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
             if (anchor := item.find("a", recursive=False)) is not None
         ]
 
-        assert captions == ["Alpha", "Omega"]
+        assert captions == ["Alpha", "Omega", "Hidden caption"]
         assert links == [
             "One",
             "Custom two",
             "Three",
             "Child",
+            "One",
             "External example",
             "Four",
+            "Hidden entry",
         ]
+        assert sidebar.find("span", class_="caption-text", string="Empty caption") is None
         child = sidebar.find("span", class_="caption-text", string="Child caption")
         assert child is not None
         child_submenu = child.find_parent("li").parent
@@ -148,58 +168,249 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
                 assert item.find("ul") is None
 
 
+def read_article(output, builder, docname):
+    page = output_file(output, builder, docname)
+    soup = BeautifulSoup(page.read_text(), "html.parser")
+    article = soup.select_one("article")
+    assert article is not None, f"No article found in {page}"
+    return str(article)
+
+
+def read_breadcrumb_map(output, builder):
+    page = output_file(output, builder, "search")
+    soup = BeautifulSoup(page.read_text(), "html.parser")
+    script = next(
+        (
+            tag.get_text()
+            for tag in soup.find_all("script")
+            if "window.SEARCH_BREADCRUMB_MAP" in tag.get_text()
+        ),
+        "",
+    )
+    match = re.search(
+        r"window\.SEARCH_BREADCRUMB_MAP = (\{.*\});", script, re.DOTALL
+    )
+    assert match is not None, f"No breadcrumb map found in {page}"
+    return json.loads(match.group(1))
+
+
+def assert_ulwazi_caption_group(sidebar, caption, expected_items):
+    text = sidebar.find("span", class_="caption-text", string=caption)
+    assert text is not None
+    item = text.find_parent("li")
+    assert item is not None and "toctree-caption" in item.get("class", [])
+    submenu = item.parent
+    actual_items = []
+    for direct in submenu.find_all("li", recursive=False):
+        if "toctree-caption" in direct.get("class", []):
+            actual_items.append(direct.get_text(" ", strip=True))
+            continue
+        nav_item = direct.find("div", class_="nav-item", recursive=False)
+        if nav_item is None:
+            continue
+        anchor = nav_item.find("a", recursive=False)
+        if anchor is not None:
+            actual_items.append(anchor.get_text(" ", strip=True))
+    assert actual_items == expected_items
+
+
+def test_ulwazi_fixture_uses_pinned_stack():
+    versions = json.loads(
+        subprocess.check_output(
+            [
+                fixture_python(),
+                "-c",
+                (
+                    "import importlib.metadata as m, json; print(json.dumps({"
+                    "'sphinx': m.version('sphinx'), "
+                    "'ulwazi': m.version('ulwazi'), "
+                    "'sphinx-basic-ng': m.version('sphinx-basic-ng')}))"
+                ),
+            ],
+            text=True,
+        )
+    )
+    assert versions == {
+        "sphinx": "7.4.7",
+        "ulwazi": "1.0.3",
+        "sphinx-basic-ng": "1.0.0b2",
+    }
+
+
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
-def test_mismatched_entry_count_warns_and_leaves_navigation_unchanged(
+def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
     builder, tmp_path
 ):
-    output, result = build_fixture("mismatched", builder, tmp_path, mode="remove")
+    output, _ = build_fixture(
+        "positive",
+        builder,
+        tmp_path,
+        warnings_as_errors=True,
+        theme="ulwazi",
+    )
     baseline, _ = build_fixture(
-        "mismatched", builder, tmp_path, enabled=False, mode="remove"
+        "positive", builder, tmp_path, enabled=False, theme="ulwazi"
+    )
+
+    for docname in [
+        "index",
+        "guide/index",
+        "guide/one",
+        "guide/child/deep",
+        "guide/hidden",
+        "sibling/index",
+        "sibling/leaf",
+        "unrelated",
+    ]:
+        sidebar = read_sidebar(output, builder, docname, "ulwazi")
+        baseline_sidebar = read_sidebar(baseline, builder, docname, "ulwazi")
+        assert_ulwazi_caption_group(
+            sidebar,
+            "Alpha",
+            [
+                "Alpha",
+                "One",
+                "Custom two",
+                "Three",
+                "Child",
+                "One",
+                "Omega",
+                "External example",
+                "Four",
+                "Hidden caption",
+                "Hidden entry",
+            ],
+        )
+        assert_ulwazi_caption_group(
+            sidebar, "Child caption", ["Child caption", "Deep"]
+        )
+        assert_ulwazi_caption_group(
+            sidebar, "Sibling caption", ["Sibling caption", "Sibling leaf"]
+        )
+
+        assert (
+            sidebar.find("span", class_="caption-text", string="Empty caption") is None
+        )
+        generated = sidebar.select("li.toctree-caption")
+        assert len(generated) == 5
+        for item in generated:
+            assert item.find("a") is None
+            assert item.find("ul") is None
+            assert item.find("input") is None
+            assert item.find("label") is None
+            assert item.get("aria-current") is None
+            assert not {"current", "current-page", "has-children"}.intersection(
+                item.get("class", [])
+            )
+
+        root_captions = sidebar.find_all(
+            "span", class_="caption-text", string="Root caption"
+        )
+        assert len(root_captions) == 1
+        assert root_captions[0].find_parent("li", class_="toctree-caption") is None
+        expected_current_links = 0 if docname == "index" else 1
+        assert (
+            len(sidebar.select("a[aria-current='page']")) == expected_current_links
+        )
+
+        help_panel = sidebar.select_one(".p-help-links")
+        assert help_panel is not None
+        assert help_panel.find_parent("ul") is None
+        assert [
+            (link.get_text(" ", strip=True), link.get("href"))
+            for link in help_panel.select("a.p-help-links__link")
+        ] == [
+            ("Ask Ubuntu", "https://askubuntu.com/"),
+            ("Ubuntu discourse", "https://discourse.ubuntu.com/"),
+        ]
+
+        assert read_article(output, builder, docname) == read_article(
+            baseline, builder, docname
+        )
+        for item in generated:
+            item.decompose()
+        assert str(sidebar) == str(baseline_sidebar)
+
+    breadcrumbs = read_breadcrumb_map(output, builder)
+    assert breadcrumbs == read_breadcrumb_map(baseline, builder)
+    assert [
+        item["title"] for item in breadcrumbs["guide/child/deep"]
+    ] == ["Guide", "Child"]
+    assert [item["title"] for item in breadcrumbs["sibling/leaf"]] == ["Sibling"]
+    assert [item["title"] for item in breadcrumbs["guide/hidden"]] == ["Guide"]
+
+
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
+@pytest.mark.parametrize("builder", ["html", "dirhtml"])
+def test_mismatched_entry_count_warns_and_leaves_navigation_unchanged(
+    builder, theme, tmp_path
+):
+    output, result = build_fixture(
+        "mismatched", builder, tmp_path, mode="remove", theme=theme
+    )
+    baseline, _ = build_fixture(
+        "mismatched", builder, tmp_path, enabled=False, mode="remove", theme=theme
     )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "expected 5 direct navigation entries, found 4" in warning
     assert "left unchanged" in warning
-    assert_navigation_unchanged(output, baseline, builder)
+    assert_navigation_unchanged(output, baseline, builder, theme)
 
 
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
-def test_missing_direct_list_warns_and_leaves_navigation_unchanged(builder, tmp_path):
+def test_missing_direct_list_warns_and_leaves_navigation_unchanged(
+    builder, theme, tmp_path
+):
     output, result = build_fixture(
-        "mismatched", builder, tmp_path, mode="remove-list"
+        "mismatched", builder, tmp_path, mode="remove-list", theme=theme
     )
     baseline, _ = build_fixture(
-        "mismatched", builder, tmp_path, enabled=False, mode="remove-list"
+        "mismatched",
+        builder,
+        tmp_path,
+        enabled=False,
+        mode="remove-list",
+        theme=theme,
     )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "nonempty source entries but no direct navigation list" in warning
     assert "left unchanged" in warning
-    assert_navigation_unchanged(output, baseline, builder)
+    assert_navigation_unchanged(output, baseline, builder, theme)
 
 
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
 def test_ambiguous_navigation_warns_and_leaves_every_occurrence_unchanged(
-    builder, tmp_path
+    builder, theme, tmp_path
 ):
-    output, result = build_fixture("ambiguous", builder, tmp_path)
-    baseline, _ = build_fixture("ambiguous", builder, tmp_path, enabled=False)
+    output, result = build_fixture("ambiguous", builder, tmp_path, theme=theme)
+    baseline, _ = build_fixture(
+        "ambiguous", builder, tmp_path, enabled=False, theme=theme
+    )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "ambiguous navigation inclusion" in warning
     assert "2 matching items" in warning
     assert "left unchanged" in warning
-    assert_navigation_unchanged(output, baseline, builder)
+    assert_navigation_unchanged(output, baseline, builder, theme)
 
 
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
-def test_mismatched_entry_warns_and_leaves_navigation_unchanged(builder, tmp_path):
-    output, result = build_fixture("mismatched", builder, tmp_path, mode="rewrite")
+def test_mismatched_entry_warns_and_leaves_navigation_unchanged(
+    builder, theme, tmp_path
+):
+    output, result = build_fixture(
+        "mismatched", builder, tmp_path, mode="rewrite", theme=theme
+    )
     baseline, _ = build_fixture(
-        "mismatched", builder, tmp_path, enabled=False, mode="rewrite"
+        "mismatched", builder, tmp_path, enabled=False, mode="rewrite", theme=theme
     )
 
     warning = result.stdout + result.stderr
@@ -208,4 +419,4 @@ def test_mismatched_entry_warns_and_leaves_navigation_unchanged(builder, tmp_pat
     assert "guide/two" in warning
     assert "unexpected" in warning
     assert "left unchanged" in warning
-    assert_navigation_unchanged(output, baseline, builder)
+    assert_navigation_unchanged(output, baseline, builder, theme)

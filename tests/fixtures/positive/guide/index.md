@@ -12,6 +12,7 @@ Custom two <two>
 
 three
 child/index
+one
 ```
 
 ```{toctree}
@@ -19,4 +20,15 @@ child/index
 
 External example <https://example.com>
 four
+```
+
+```{toctree}
+:caption: Hidden caption
+:hidden:
+
+hidden
+```
+
+```{toctree}
+:caption: Empty caption
 ```
