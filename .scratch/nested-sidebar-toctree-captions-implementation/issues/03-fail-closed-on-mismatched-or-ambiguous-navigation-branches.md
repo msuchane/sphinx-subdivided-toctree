@@ -6,9 +6,9 @@
 
 **Status:** ready-for-agent
 
-- [ ] Separate negative fixtures cover a conditionally filtered or otherwise mismatched toctree and a multiply included captioned index, independently from the positive warning-free fixture.
-- [ ] Source groups and original direct submenu items are compared positionally across the complete flattened sequence, including uncaptioned groups, internal entries with custom titles, and external entries; descendant items do not participate in their ancestor's alignment.
-- [ ] A missing submenu, a missing direct list despite nonempty source entries, unequal lengths, or any entry mismatch leaves the entire affected submenu unchanged and emits an actionable warning identifying the document and mismatch reason.
-- [ ] Multiple navigation items representing the same captioned source document leave every occurrence unchanged and emit the specified document-specific ambiguity warning.
-- [ ] Failure paths insert no partial group captions, guess no caption boundaries, and add, remove, move, or duplicate no entries.
-- [ ] Negative tests assert the expected warnings and unchanged navigation for both HTML and dirhtml, while the positive fixture continues to pass with warnings treated as errors.
+- [x] Separate negative fixtures cover a conditionally filtered or otherwise mismatched toctree and a multiply included captioned index, independently from the positive warning-free fixture.
+- [x] Source groups and original direct submenu items are compared positionally across the complete flattened sequence, including uncaptioned groups, internal entries with custom titles, and external entries; descendant items do not participate in their ancestor's alignment.
+- [x] A missing submenu, a missing direct list despite nonempty source entries, unequal lengths, or any entry mismatch leaves the entire affected submenu unchanged and emits an actionable warning identifying the document and mismatch reason.
+- [x] Multiple navigation items representing the same captioned source document leave every occurrence unchanged and emit the specified document-specific ambiguity warning.
+- [x] Failure paths insert no partial group captions, guess no caption boundaries, and add, remove, move, or duplicate no entries.
+- [x] Negative tests assert the expected warnings and unchanged navigation for both HTML and dirhtml, while the positive fixture continues to pass with warnings treated as errors.

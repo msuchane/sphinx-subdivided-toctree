@@ -1,2 +1,7 @@
 # Workshop state file (per-machine, see `workshop launch`)
 .workshop.lock
+
+# Python test and bytecode output
+__pycache__/
+*.py[cod]
+.pytest_cache/
