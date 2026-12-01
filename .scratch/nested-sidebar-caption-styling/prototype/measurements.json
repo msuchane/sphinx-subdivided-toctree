@@ -1,0 +1,794 @@
+[
+  {
+    "name": "inset-light-original",
+    "variant": "inset",
+    "theme": "light",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "inset-light-long",
+    "variant": "inset",
+    "theme": "light",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "inset-dark-original",
+    "variant": "inset",
+    "theme": "dark",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "inset-dark-long",
+    "variant": "inset",
+    "theme": "dark",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "heading-light-original",
+    "variant": "heading",
+    "theme": "light",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "heading-light-long",
+    "variant": "heading",
+    "theme": "light",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": false,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "heading-dark-original",
+    "variant": "heading",
+    "theme": "dark",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "heading-dark-long",
+    "variant": "heading",
+    "theme": "dark",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": false,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": -13.08
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "center-light-original",
+    "variant": "center",
+    "theme": "light",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "center-light-long",
+    "variant": "center",
+    "theme": "light",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "center-dark-original",
+    "variant": "center",
+    "theme": "dark",
+    "long": false,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Tutorial",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "More",
+        "height": 29.08,
+        "width": 222,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "How-to",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Reference",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Explanation",
+        "height": 29.08,
+        "width": 206,
+        "baselineHeight": 29.08,
+        "heightDelta": 0
+      }
+    ]
+  },
+  {
+    "name": "center-dark-long",
+    "variant": "center",
+    "theme": "dark",
+    "long": true,
+    "visibleCaptions": 7,
+    "allHeightsUnchanged": true,
+    "captions": [
+      {
+        "index": 0,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 1,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 2,
+        "label": "Additional reference material",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 3,
+        "label": "Detailed conceptual explanation",
+        "height": 42.16,
+        "width": 222,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 4,
+        "label": "Further installation resources",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 5,
+        "label": "Advanced installation and options",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      },
+      {
+        "index": 6,
+        "label": "Extended troubleshooting and recovery",
+        "height": 42.16,
+        "width": 206,
+        "baselineHeight": 42.16,
+        "heightDelta": 0
+      }
+    ]
+  }
+]
