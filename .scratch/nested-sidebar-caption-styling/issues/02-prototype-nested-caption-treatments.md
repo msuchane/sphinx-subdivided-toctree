@@ -1,7 +1,7 @@
 # Which nested-caption treatments work in the real target navigation?
 
 Type: prototype
-Status: claimed
+Status: resolved
 Blocked by: 01
 
 ## Question
@@ -49,3 +49,18 @@ All 16 revision-5 captures preserve caption and item heights. First-group hovers
 The user reported that moving into an inter-group gap activated the parent folder's inset, making nested insets blink between levels. [Revision 6](../prototype/comparison-iteration-6.html) treats hit-tested `<ul>` gap regions as neutral: they preserve the current inner group instead of selecting an ancestor. The [updated interactive prototype](../prototype/index.html), [standalone sharing file](../prototype/index-standalone.html), [implementation notes](../prototype/README.md), and [dimension reports](../prototype/measurements-iteration-6.json) are updated.
 
 All 20 revision-6 captures preserve caption and item heights. The regression sequence moves from the deep Disk encryption link into the How-to/Reference gap; every gap hit target is the nested `ul`, and group 5 remains active immediately before and after the gap event. The standalone file was regenerated and rendered offline. Awaiting human review of revision 6.
+
+## Answer
+
+On 2026-12-01, the user explicitly selected **revision 6, the hover/focus-only whole-group inset**, as the design they want. The centered side-rule alternative is not selected.
+
+The chosen behavior is:
+
+- A `2px` inset covers the caption and all links in its captioned group, but appears only while that group is hovered or keyboard-focused.
+- The inset is an absolutely positioned pseudo-element with `pointer-events: none`, painted above link hover backgrounds.
+- Caption and rule colors use the softer grey `color-mix()` treatment from revision 4.
+- Only the innermost hovered/focused group is active; ancestor group insets remain hidden.
+- `0.5rem` (`8px`) gaps separate neighboring groups without changing within-group item spacing. Hit-tested `<ul>` gaps are neutral and never activate an ancestor group.
+- Existing lists are not wrapped, split, or restructured. Production implementation will need group annotations on existing `<li>` elements and delegated mouse/focus handling equivalent to the prototype.
+
+Evidence: [revision-6 comparison](../prototype/comparison-iteration-6.html), [interactive prototype](../prototype/index.html), [standalone sharing file](../prototype/index-standalone.html), [implementation notes](../prototype/README.md), and [dimension reports](../prototype/measurements-iteration-6.json). All 20 revision-6 captures preserve caption and item heights across light/dark themes, original/long labels, rest/hover/deep-hover/gap states, and the centered alternative. The standalone file also rendered offline.
