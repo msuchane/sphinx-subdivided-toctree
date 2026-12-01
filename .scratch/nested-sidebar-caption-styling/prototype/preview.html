@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nested caption styles — side-by-side preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #f3f3f3;
+      color: #222;
+      font: 15px/1.45 system-ui, sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+    }
+    main { margin: auto; max-width: 760px; }
+    h1 { font-size: 1.5rem; margin: 0 0 0.35rem; }
+    p { margin: 0.35rem 0; }
+    .controls {
+      align-items: center;
+      background: #111;
+      border-radius: 0.6rem;
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.25rem 0;
+      padding: 0.75rem;
+    }
+    .controls button,
+    .controls select {
+      background: #2b2b2b;
+      border: 1px solid #777;
+      border-radius: 0.35rem;
+      color: #fff;
+      font: inherit;
+      padding: 0.4rem 0.6rem;
+    }
+    .controls button { cursor: pointer; }
+    .controls button:hover,
+    .controls button:focus-visible,
+    .controls select:focus-visible { background: #444; }
+    .controls label { align-items: center; display: flex; gap: 0.4rem; }
+    #preview-state { flex-basis: 100%; font-size: 0.85rem; }
+    .comparison {
+      align-items: start;
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(2, 303px);
+      justify-content: center;
+    }
+    figure { margin: 0; min-width: 0; }
+    figcaption { margin-bottom: 0.75rem; }
+    figcaption strong { display: block; font-size: 1rem; }
+    figcaption span { color: #555; display: block; font-size: 0.85rem; }
+    figcaption a { color: inherit; }
+    .frame {
+      background: #fff;
+      border: 1px solid #aaa;
+      height: 1040px;
+      overflow: hidden;
+      position: relative;
+      width: 303px;
+    }
+    .frame iframe {
+      border: 0;
+      height: 1100px;
+      left: 0;
+      position: absolute;
+      top: -60px;
+      width: 1440px;
+    }
+    .note { color: #555; font-size: 0.85rem; margin-top: 1rem; }
+    @media (max-width: 700px) {
+      body { padding: 1rem; }
+      .comparison { grid-template-columns: 303px; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls, .note { display: none; }
+      .comparison { grid-template-columns: repeat(2, 303px); }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Nested caption styles</h1>
+  <p>Current selection: group-ending horizontal dividers. The inset is retained only for comparison.</p>
+
+  <div class="controls" role="group" aria-label="Preview controls">
+    <button id="preview-theme" type="button"></button>
+    <button id="preview-long" type="button"></button>
+    <label>
+      Inset state
+      <select id="preview-hover">
+        <option value="">At rest</option>
+        <option value="1">First group hovered</option>
+        <option value="deep">Deep group hovered</option>
+      </select>
+    </label>
+    <span id="preview-state"></span>
+  </div>
+
+  <div class="comparison">
+    <figure>
+      <figcaption>
+        <strong>1. Hover/focus group inset (deferred)</strong>
+        <span>Earlier revision 6. Out of scope for the current implementation.</span>
+        <a id="open-inset" href="index-standalone.html?variant=group-gap-hover&amp;hover=1" target="_blank" rel="noreferrer">Open full interactive variant</a>
+      </figcaption>
+      <div class="frame">
+        <iframe
+          id="inset-frame"
+          title="Hover and focus group inset variant"
+          src="index-standalone.html?variant=group-gap-hover&amp;theme=light&amp;hover=1">
+        </iframe>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>
+        <strong>2. Group-ending horizontal dividers (selected)</strong>
+        <span>No inset. Every labeled toctree ends with the theme's 1px horizontal rule.</span>
+        <a id="open-dividers" href="index-standalone.html?variant=group-dividers" target="_blank" rel="noreferrer">Open full interactive variant</a>
+      </figcaption>
+      <div class="frame">
+        <iframe
+          id="dividers-frame"
+          title="Group-ending horizontal dividers variant"
+          src="index-standalone.html?variant=group-dividers&amp;theme=light">
+        </iframe>
+      </div>
+    </figure>
+  </div>
+
+  <p class="note">
+    Both frames use the offline standalone prototype with embedded Ubuntu fonts.
+    The divider remains visible in every state; the inset state control affects only the left variant.
+  </p>
+</main>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const state = {
+    theme: params.get("theme") === "dark" ? "dark" : "light",
+    long: params.get("long") === "1",
+    hover: ["", "1", "deep"].includes(params.get("hover")) ? params.get("hover") : "1",
+  };
+  const insetFrame = document.getElementById("inset-frame");
+  const dividersFrame = document.getElementById("dividers-frame");
+  const hoverControl = document.getElementById("preview-hover");
+
+  function variantUrl(variant, includeHover) {
+    const url = new URL("index-standalone.html", window.location.href);
+    url.searchParams.set("variant", variant);
+    url.searchParams.set("theme", state.theme);
+    if (state.long) url.searchParams.set("long", "1");
+    if (includeHover && state.hover) url.searchParams.set("hover", state.hover);
+    return url.href;
+  }
+
+  function render() {
+    const insetUrl = variantUrl("group-gap-hover", true);
+    const dividersUrl = variantUrl("group-dividers", false);
+    if (insetFrame.src !== insetUrl) insetFrame.src = insetUrl;
+    if (dividersFrame.src !== dividersUrl) dividersFrame.src = dividersUrl;
+    document.getElementById("open-inset").href = insetUrl;
+    document.getElementById("open-dividers").href = dividersUrl;
+
+    document.getElementById("preview-theme").textContent = `Theme: ${state.theme}`;
+    document.getElementById("preview-long").textContent = `Labels: ${state.long ? "long" : "original"}`;
+    hoverControl.value = state.hover;
+    const hoverLabel = hoverControl.selectedOptions[0].textContent;
+    document.getElementById("preview-state").textContent =
+      `${state.theme} theme · ${state.long ? "long" : "original"} labels · inset: ${hoverLabel}`;
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("theme", state.theme);
+    if (state.long) url.searchParams.set("long", "1");
+    else url.searchParams.delete("long");
+    if (state.hover) url.searchParams.set("hover", state.hover);
+    else url.searchParams.delete("hover");
+    window.history.replaceState(null, "", url.href);
+  }
+
+  document.getElementById("preview-theme").addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    render();
+  });
+  document.getElementById("preview-long").addEventListener("click", () => {
+    state.long = !state.long;
+    render();
+  });
+  hoverControl.addEventListener("change", () => {
+    state.hover = hoverControl.value;
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

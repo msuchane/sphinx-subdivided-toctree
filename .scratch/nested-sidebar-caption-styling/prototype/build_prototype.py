@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a throwaway, self-contained caption-styling prototype from the real target build."""
 
-# Three nested-caption variants, switchable via ?variant=, on a copy of the real installation page.
+# Two nested-caption variants, switchable via ?variant=, on a copy of the real installation page.
 
 from pathlib import Path
 import re
@@ -13,9 +13,9 @@ SOURCE = Path(
 OUTPUT = Path(__file__).with_name("index.html")
 
 PROTOTYPE_STYLE = r"""
-/* PROTOTYPE ONLY: revised candidates after the third human review. */
+/* PROTOTYPE ONLY: deferred group inset and selected group-ending divider. */
 body[data-prototype-variant="group-gap-hover"],
-body[data-prototype-variant="center-lines"] {
+body[data-prototype-variant="group-dividers"] {
     --prototype-caption-color: color-mix(
         in srgb,
         var(--color-sidebar-caption-text) 85%,
@@ -40,37 +40,26 @@ body[data-prototype-variant="group-gap-hover"] .sidebar-tree li.prototype-captio
     z-index: 1;
 }
 
-body[data-prototype-variant="group-gap-hover"] .sidebar-tree li.toctree-caption.prototype-caption-group:not(:first-child) {
+body[data-prototype-variant="group-dividers"] .sidebar-tree li.prototype-caption-group-end::after {
+    background-color: var(--color-background-border);
+    bottom: 0;
+    content: "";
+    height: 1px;
+    left: var(--sidebar-item-spacing-horizontal);
+    pointer-events: none;
+    position: absolute;
+    right: var(--sidebar-item-spacing-horizontal);
+    z-index: 1;
+}
+
+body[data-prototype-variant="group-gap-hover"] .sidebar-tree li.toctree-caption.prototype-caption-group:not(:first-child),
+body[data-prototype-variant="group-dividers"] .sidebar-tree li.toctree-caption.prototype-caption-group:not(:first-child) {
     margin-top: var(--sidebar-item-spacing-vertical);
 }
 
 body[data-prototype-variant="group-gap-hover"] .sidebar-tree .toctree-caption .caption,
-body[data-prototype-variant="center-lines"] .sidebar-tree .toctree-caption .caption {
+body[data-prototype-variant="group-dividers"] .sidebar-tree .toctree-caption .caption {
     color: var(--prototype-caption-color);
-}
-
-body[data-prototype-variant="center-lines"] .sidebar-tree .toctree-caption .caption {
-    position: relative;
-    text-align: center;
-}
-
-body[data-prototype-variant="center-lines"] .sidebar-tree .toctree-caption .caption::before {
-    background: var(--prototype-rule-color);
-    content: "";
-    height: 1px;
-    left: var(--sidebar-item-spacing-horizontal);
-    position: absolute;
-    right: var(--sidebar-item-spacing-horizontal);
-    top: calc(var(--sidebar-item-spacing-vertical) + 0.5em);
-}
-
-body[data-prototype-variant="center-lines"] .sidebar-tree .toctree-caption .caption-text {
-    -webkit-box-decoration-break: clone;
-    background: var(--color-sidebar-background);
-    box-decoration-break: clone;
-    margin: 0 -0.5rem;
-    padding: 0 0.5rem;
-    position: relative;
 }
 
 .prototype-switcher {
@@ -149,7 +138,7 @@ PROTOTYPE_BODY = r"""
 (() => {
   const variants = [
     { key: "group-gap-hover", name: "Hover group insets with gaps" },
-    { key: "center-lines", name: "Centered with side rules" },
+    { key: "group-dividers", name: "Group-ending horizontal dividers" },
   ];
   const longLabels = [
     "Advanced installation and options",
@@ -181,13 +170,19 @@ PROTOTYPE_BODY = r"""
   }
   document.querySelectorAll(".sidebar-tree ul").forEach((list) => {
     let group;
+    let lastGroupItem;
     [...list.children].forEach((item) => {
       if (!item.matches("li")) return;
-      if (item.classList.contains("toctree-caption")) group = ++groupSerial;
+      if (item.classList.contains("toctree-caption")) {
+        lastGroupItem?.classList.add("prototype-caption-group-end");
+        group = ++groupSerial;
+      }
       if (!group) return;
       item.classList.add("prototype-caption-group");
       item.dataset.prototypeGroup = group;
+      lastGroupItem = item;
     });
+    lastGroupItem?.classList.add("prototype-caption-group-end");
   });
 
   // Delegation plus closest() selects only the innermost captioned group.
@@ -275,11 +270,30 @@ PROTOTYPE_BODY = r"""
         (item) => item.dataset.prototypeGroup
       )
     )];
+    const visibleGroups = captions.flatMap((caption) => {
+      if (!caption.getClientRects().length) return [];
+      return [caption.parentElement.dataset.prototypeGroup];
+    });
+    const visibleDividerGroups = state.variant === "group-dividers"
+      ? visibleGroups.filter((group) => {
+          const end = document.querySelector(
+            `.prototype-caption-group-end[data-prototype-group="${group}"]`
+          );
+          if (!end?.getClientRects().length) return false;
+          const style = getComputedStyle(end, "::after");
+          return style.content !== "none" && style.height === "1px";
+        })
+      : [];
     return {
       visibleCaptions: comparison.length,
       allHeightsUnchanged: comparison.every((item) => Math.abs(item.heightDelta) < 0.01),
       allItemHeightsUnchanged: comparison.every((item) => Math.abs(item.itemHeightDelta) < 0.01),
       addedGroupGaps: comparison.filter((item) => item.marginTopDelta > 0).length,
+      visibleCaptionGroups: visibleGroups.length,
+      visibleDividers: state.variant === "group-dividers" ? visibleDividerGroups.length : null,
+      allVisibleGroupsHaveDividers: state.variant === "group-dividers"
+        ? visibleDividerGroups.length === visibleGroups.length
+        : null,
       hoveredGroups,
       hoveredGroupLabels: hoveredGroups.map((group) =>
         document.querySelector(
@@ -322,7 +336,10 @@ PROTOTYPE_BODY = r"""
         : "HEIGHT CHANGED — inspect report") +
       (measurements.addedGroupGaps
         ? ` · ${measurements.addedGroupGaps} inter-group gaps`
-        : "");
+        : "") +
+      (measurements.visibleDividers === null
+        ? ""
+        : ` · ${measurements.visibleDividers}/${measurements.visibleCaptionGroups} visible group dividers`);
     report.textContent = JSON.stringify({ ...state, ...measurements }, null, 2);
     document.title = `Caption prototype: ${variant.name}`;
   }
@@ -404,7 +421,7 @@ def build() -> None:
     html = html.replace("</body>", f"{PROTOTYPE_BODY}\n</body>")
     OUTPUT.write_text(html, encoding="utf-8")
     print(f"Open {OUTPUT} in a browser.")
-    print("Variants: ?variant=group-gap-hover, ?variant=center-lines")
+    print("Variants: ?variant=group-gap-hover, ?variant=group-dividers")
 
 
 if __name__ == "__main__":

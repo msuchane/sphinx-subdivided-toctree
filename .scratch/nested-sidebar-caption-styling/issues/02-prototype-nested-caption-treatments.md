@@ -64,3 +64,7 @@ The chosen behavior is:
 - Existing lists are not wrapped, split, or restructured. Production implementation will need group annotations on existing `<li>` elements and delegated mouse/focus handling equivalent to the prototype.
 
 Evidence: [revision-6 comparison](../prototype/comparison-iteration-6.html), [interactive prototype](../prototype/index.html), [standalone sharing file](../prototype/index-standalone.html), [implementation notes](../prototype/README.md), and [dimension reports](../prototype/measurements-iteration-6.json). All 20 revision-6 captures preserve caption and item heights across light/dark themes, original/long labels, rest/hover/deep-hover/gap states, and the centered alternative. The standalone file also rendered offline.
+
+## Supersession
+
+The revision-6 selection recorded above is historical. On 2026-12-01, [How does a divider-terminated labeled toctree compare with the selected inset?](04-prototype-group-ending-dividers.md) superseded it for the current scope: the user chose the simpler group-ending horizontal divider and deferred the hover/focus inset for later consideration.

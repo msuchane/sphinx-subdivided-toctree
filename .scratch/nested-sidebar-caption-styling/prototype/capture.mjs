@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const iteration = process.argv[2] ?? "iteration-6";
+const iteration = process.argv[2] ?? "iteration-7";
 const screenshotDirectory = `screenshots-${iteration}`;
 const screenshots = path.join(root, screenshotDirectory);
 await mkdir(screenshots, { recursive: true });
@@ -90,7 +90,7 @@ try {
   });
 
   const reports = [];
-  const variants = ["group-gap-hover", "center-lines"];
+  const variants = ["group-gap-hover", "group-dividers"];
   const themes = ["light", "dark"];
   const labelStates = [
     { key: "original", long: false },
@@ -200,7 +200,10 @@ try {
               Buffer.from(full.data, "base64"),
             );
           }
-          console.log(`${name}: ${report.allHeightsUnchanged ? "heights unchanged" : "HEIGHT CHANGED"}; hovered=${report.hoveredGroups.length}`);
+          const dividerSummary = report.visibleDividers === null
+            ? ""
+            : `; dividers=${report.visibleDividers}/${report.visibleCaptionGroups}`;
+          console.log(`${name}: ${report.allHeightsUnchanged ? "heights unchanged" : "HEIGHT CHANGED"}; hovered=${report.hoveredGroups.length}${dividerSummary}`);
         }
       }
     }
@@ -215,7 +218,7 @@ try {
     <figure>
       <figcaption><strong>${report.name}</strong><br>
         ${report.visibleCaptions} visible captions;
-        ${report.allHeightsUnchanged ? "all heights unchanged" : "HEIGHT CHANGED"}
+        ${report.allHeightsUnchanged ? "all heights unchanged" : "HEIGHT CHANGED"}${report.visibleDividers === null ? "" : `;<br>${report.visibleDividers}/${report.visibleCaptionGroups} visible groups have dividers`}
       </figcaption>
       <img src="${screenshotDirectory}/${report.name}.png" alt="${report.name} caption prototype">
     </figure>`).join("\n");
@@ -236,7 +239,7 @@ try {
 <main>
   <h1>Nested caption prototypes</h1>
   <p>Throwaway comparison. <a href="index.html">Open the interactive prototype</a>.</p>
-  <p>Revision 6: list gaps are neutral and never activate an ancestor group's inset.</p>
+  <p>Revision 7: compare the selected hover/focus group inset with always-visible group-ending horizontal dividers.</p>
   <div class="grid">${figures}</div>
 </main>
 </html>
