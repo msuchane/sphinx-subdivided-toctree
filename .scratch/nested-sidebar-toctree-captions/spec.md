@@ -177,6 +177,16 @@ Reuse Sphinx's native caption markup and each theme's existing caption styles:
 
 Do not add CSS preemptively. If browser validation reveals a concrete spacing, indentation, wrapping, or separator problem, keep any corrective CSS narrowly scoped to `.toctree-caption` within the relevant theme's navigation container. Do not force Canonical's top-level separator borders into nested lists.
 
+The target's nested captions must have the same vertical spacing as adjacent navigation items, without the default caption style's extra whitespace above and below. For Canonical/Furo, retain the standard navigation-item padding and remove only the additional caption margin:
+
+```css
+.sidebar-tree .toctree-caption .caption {
+    margin: 0;
+}
+```
+
+This override is limited to inserted nested captions; existing root captions remain untouched.
+
 ### Ulwazi check
 
 Test the shared helper against **Ulwazi 1.0.3** in a small independent Sphinx fixture, not by migrating the target project. The fixture enables only the components needed for MyST, the helper, and the selected theme. Installing Ulwazi and running this fixture is the intended lightweight compatibility check.
