@@ -232,6 +232,28 @@ def assert_positive_fixture_groups(sidebar, theme):
     assert_root_level_untouched(sidebar)
 
 
+def assert_positive_caption_items(sidebar, theme):
+    generated = sidebar.select("li.toctree-caption")
+    assert len(generated) == 5
+    for item in generated:
+        assert item.find("a") is None
+        assert item.find("ul") is None
+        assert item.find("input") is None
+        assert item.find("label") is None
+        assert item.get("aria-current") is None
+        expected_state_classes = {"current", "current-page"}
+        if theme == "ulwazi":
+            expected_state_classes.add("has-children")
+        assert not expected_state_classes.intersection(item.get("class", []))
+        caption = item.find("p", recursive=False)
+        assert caption is not None
+        assert caption.get("class") == ["caption"]
+        assert caption.get("role") == "heading"
+        caption_text = caption.find("span", recursive=False)
+        assert caption_text is not None
+        assert caption_text.get("class") == ["caption-text"]
+
+
 def assert_sidebar_reduces_to_baseline(sidebar, baseline_sidebar):
     """Removing the generated caption items and marker classes reproduces the
     disabled-extension navigation byte for byte."""
@@ -294,10 +316,7 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
             if (anchor := item.find("a", recursive=False)) is not None
         ] == ["Deep"]
         assert len(sidebar.find_all("span", class_="caption-text", string="Root caption")) == 1
-        for item in direct_items:
-            if "toctree-caption" in item.get("class", []):
-                assert item.find("a") is None
-                assert item.find("ul") is None
+        assert_positive_caption_items(sidebar, "canonical")
 
         # All original navigation state survives: the article body matches the
         # baseline and removing the generated caption items and marker classes
@@ -500,17 +519,7 @@ def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
         assert (
             sidebar.find("span", class_="caption-text", string="Empty caption") is None
         )
-        generated = sidebar.select("li.toctree-caption")
-        assert len(generated) == 5
-        for item in generated:
-            assert item.find("a") is None
-            assert item.find("ul") is None
-            assert item.find("input") is None
-            assert item.find("label") is None
-            assert item.get("aria-current") is None
-            assert not {"current", "current-page", "has-children"}.intersection(
-                item.get("class", [])
-            )
+        assert_positive_caption_items(sidebar, "ulwazi")
 
         root_captions = sidebar.find_all(
             "span", class_="caption-text", string="Root caption"
@@ -586,6 +595,31 @@ def test_ulwazi_positive_fixture_adds_group_end_markers(builder, tmp_path):
         # Every group in every navigation list: exactly one marker on the last
         # item of each nonempty captioned group, none anywhere else.
         assert_positive_fixture_groups(sidebar, "ulwazi")
+
+
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
+@pytest.mark.parametrize("builder", ["html", "dirhtml"])
+def test_repeated_caption_text_is_not_deduplicated(builder, theme, tmp_path):
+    output, _ = build_fixture(
+        "repeated", builder, tmp_path, warnings_as_errors=True, theme=theme
+    )
+
+    for docname in ["index", "guide/index", "guide/one", "guide/two", "unrelated"]:
+        sidebar = read_sidebar(output, builder, docname, theme)
+        assert_group_end_markers(
+            sidebar,
+            "Shared caption",
+            theme,
+            [("Shared caption", ["One"]), ("Shared caption", ["Two"])],
+        )
+        assert (
+            len(
+                sidebar.find_all(
+                    "span", class_="caption-text", string="Shared caption"
+                )
+            )
+            == 2
+        )
 
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])

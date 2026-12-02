@@ -6,14 +6,14 @@
 
 **Status:** ready-for-agent
 
-- [ ] `submenu_captions` replaced with `sphinx_subdivided_toctree` in target `docs/conf.py`
-- [ ] `_ext` path injection removed from target `docs/conf.py`
-- [ ] Local `submenu_captions.py` module removed from target
-- [ ] Only caption-specific rules removed from target `docs/_static/css/custom.css`; unrelated target styling retained
-- [ ] Reusable target-side fixture coverage moved into the extension; duplicated generic tests/fixtures removed from target
-- [ ] Target-specific integration validation kept
-- [ ] No document captions, headings, entries, or other content changed as part of extraction
-- [ ] Target builds with local package: normal dirhtml and explicit HTML with `-W`
-- [ ] Full LaTeX/PDF build passes
-- [ ] Desktop/mobile browser checks pass
-- [ ] Navigation and article output match pre-migration baseline (only intended consolidation of implementation/CSS delivery)
+- [x] `submenu_captions` replaced with `sphinx_subdivided_toctree` in target `docs/conf.py`
+- [x] `_ext` path injection removed from target `docs/conf.py`
+- [x] Local `submenu_captions.py` module removed from target
+- [x] Only caption-specific rules removed from target `docs/_static/css/custom.css`; unrelated target styling retained
+- [x] Reusable target-side fixture coverage moved into the extension; duplicated generic tests/fixtures removed from target
+- [x] Target-specific integration validation kept
+- [x] No document captions, headings, entries, or other content changed as part of extraction
+- [x] Target builds with local package: normal dirhtml and explicit HTML with `-W`
+- [x] Full LaTeX/PDF build passes
+- [x] Desktop/mobile browser checks pass
+- [x] Navigation and article output match pre-migration baseline (only intended consolidation of implementation/CSS delivery)
