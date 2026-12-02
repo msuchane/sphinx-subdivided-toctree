@@ -168,6 +168,77 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
                 assert item.find("ul") is None
 
 
+@pytest.mark.parametrize("builder", ["html", "dirhtml"])
+def test_positive_fixture_adds_group_end_markers(builder, tmp_path):
+    output, _ = build_fixture(
+        "positive", builder, tmp_path, warnings_as_errors=True
+    )
+
+    for docname in [
+        "index",
+        "guide/index",
+        "guide/one",
+        "guide/child/deep",
+        "guide/hidden",
+        "sibling/leaf",
+        "unrelated",
+    ]:
+        sidebar = read_sidebar(output, builder, docname)
+        alpha = sidebar.find("span", class_="caption-text", string="Alpha")
+        assert alpha is not None
+        submenu = alpha.find_parent("li").parent
+        direct_items = submenu.find_all("li", recursive=False)
+
+        # Find items with the group-end marker
+        marked_items = [
+            item for item in direct_items
+            if "submenu-caption-group-end" in item.get("class", [])
+        ]
+
+        # Should have markers for: Alpha (2 entries), Omega (2 entries), Hidden caption (1 entry)
+        # The uncaptioned group (3 entries) should NOT have a marker
+        # Empty caption group should NOT have a marker
+        assert len(marked_items) == 3
+
+        # Verify the marked items are the last items of their groups
+        # Alpha group: One, Custom two -> last is "Custom two"
+        # Omega group: External example, Four -> last is "Four"
+        # Hidden caption group: Hidden entry -> last is "Hidden entry"
+        marked_texts = [
+            item.find("a", recursive=False).get_text(" ", strip=True)
+            for item in marked_items
+        ]
+        assert marked_texts == ["Custom two", "Four", "Hidden entry"]
+
+        # Verify existing classes are preserved
+        for item in marked_items:
+            classes = item.get("class", [])
+            assert "submenu-caption-group-end" in classes
+            # Should still have toctree-l2 class
+            assert any(c.startswith("toctree-l") for c in classes)
+
+        # Verify uncaptioned group items don't have markers
+        # The uncaptioned group has: Three, Child, One
+        # "One" appears twice: first in Alpha group (position 0, not last, no marker)
+        # and again in uncaptioned group (position 4, last of group but uncaptioned, no marker)
+        one_items = [
+            item for item in direct_items
+            if (anchor := item.find("a", recursive=False)) is not None
+            and anchor.get_text(" ", strip=True) == "One"
+        ]
+        assert len(one_items) == 2
+        for item in one_items:
+            assert "submenu-caption-group-end" not in item.get("class", [])
+
+        # Verify other uncaptioned group items
+        for item in direct_items:
+            anchor = item.find("a", recursive=False)
+            if anchor is not None:
+                text = anchor.get_text(" ", strip=True)
+                if text in ("Three", "Child"):
+                    assert "submenu-caption-group-end" not in item.get("class", [])
+
+
 def read_article(output, builder, docname):
     page = output_file(output, builder, docname)
     soup = BeautifulSoup(page.read_text(), "html.parser")
@@ -329,6 +400,10 @@ def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
         )
         for item in generated:
             item.decompose()
+        for item in sidebar.select("li.submenu-caption-group-end"):
+            item["class"] = [
+                c for c in item.get("class", []) if c != "submenu-caption-group-end"
+            ]
         assert str(sidebar) == str(baseline_sidebar)
 
     breadcrumbs = read_breadcrumb_map(output, builder)
@@ -338,6 +413,43 @@ def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
     ] == ["Guide", "Child"]
     assert [item["title"] for item in breadcrumbs["sibling/leaf"]] == ["Sibling"]
     assert [item["title"] for item in breadcrumbs["guide/hidden"]] == ["Guide"]
+
+
+@pytest.mark.parametrize("builder", ["html", "dirhtml"])
+def test_ulwazi_positive_fixture_adds_group_end_markers(builder, tmp_path):
+    output, _ = build_fixture(
+        "positive", builder, tmp_path, warnings_as_errors=True, theme="ulwazi"
+    )
+
+    for docname in [
+        "index",
+        "guide/index",
+        "guide/one",
+        "guide/child/deep",
+        "guide/hidden",
+        "sibling/leaf",
+        "unrelated",
+    ]:
+        sidebar = read_sidebar(output, builder, docname, "ulwazi")
+        alpha = sidebar.find("span", class_="caption-text", string="Alpha")
+        assert alpha is not None
+        submenu = alpha.find_parent("li").parent
+        direct_items = submenu.find_all("li", recursive=False)
+
+        # Find items with the group-end marker
+        marked_items = [
+            item for item in direct_items
+            if "submenu-caption-group-end" in item.get("class", [])
+        ]
+
+        # Should have markers for: Alpha (2 entries), Omega (2 entries), Hidden caption (1 entry)
+        assert len(marked_items) == 3
+
+        # Verify existing classes are preserved (Ulwazi uses p-side-navigation__item)
+        for item in marked_items:
+            classes = item.get("class", [])
+            assert "submenu-caption-group-end" in classes
+            assert "p-side-navigation__item" in classes
 
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
