@@ -27,11 +27,13 @@ def build_fixture(
     enabled=True,
     mode=None,
     theme="canonical",
+    css=True,
 ):
     variant = f"-{mode}" if mode else ""
+    css_variant = "" if css else "-nocss"
     output = output_root / (
         f"{fixture}-{theme}-{builder}-"
-        f"{'enabled' if enabled else 'baseline'}{variant}"
+        f"{'enabled' if enabled else 'baseline'}{variant}{css_variant}"
     )
     command = [SPHINX_BUILD, "-b", builder]
     if warnings_as_errors:
@@ -42,6 +44,8 @@ def build_fixture(
     env["SUBMENU_CAPTIONS_THEME"] = theme
     if not enabled:
         env["DISABLE_SUBMENU_CAPTIONS"] = "1"
+    if not css:
+        env["DISABLE_SUBDIVIDED_TOCTREE_CSS"] = "1"
     if mode is not None:
         env["NAVIGATION_FILTER_MODE"] = mode
     if theme == "canonical":

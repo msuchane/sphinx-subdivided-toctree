@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import wraps
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup
@@ -12,10 +13,21 @@ from sphinx.util import logging
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
+    from sphinx.config import Config
 
 __version__ = "0.1.0"
 
 logger = logging.getLogger(__name__)
+
+_STATIC_DIR = Path(__file__).parent / "static"
+_CSS_FILENAME = "subdivided_toctree.css"
+
+
+def _on_config_inited(app: Sphinx, config: Config) -> None:
+    if not config.subdivided_toctree_css:
+        return
+    config.html_static_path.append(str(_STATIC_DIR))
+    app.add_css_file(_CSS_FILENAME)
 
 
 @dataclass(frozen=True)
@@ -209,6 +221,8 @@ def _on_html_page_context(
 
 def setup(app: Sphinx) -> dict[str, Any]:
     """Register the extension with Sphinx."""
+    app.add_config_value("subdivided_toctree_css", True, "html")
+    app.connect("config-inited", _on_config_inited)
     app.connect("html-page-context", _on_html_page_context, priority=400)
     return {
         "version": __version__,

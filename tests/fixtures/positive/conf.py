@@ -20,4 +20,9 @@ if use_ulwazi:
             ],
         }
     }
+if (
+    os.environ.get("DISABLE_SUBDIVIDED_TOCTREE_CSS") == "1"
+    and "sphinx_subdivided_toctree" in extensions
+):
+    subdivided_toctree_css = False
 suppress_warnings = ["git.subprocess_error"]

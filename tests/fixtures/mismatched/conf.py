@@ -19,4 +19,9 @@ if os.environ.get("DISABLE_SUBMENU_CAPTIONS") != "1":
 html_theme = "ulwazi" if use_ulwazi else "canonical_sphinx_theme"
 if use_ulwazi:
     notfound_enabled = False
+if (
+    os.environ.get("DISABLE_SUBDIVIDED_TOCTREE_CSS") == "1"
+    and "sphinx_subdivided_toctree" in extensions
+):
+    subdivided_toctree_css = False
 suppress_warnings = ["git.subprocess_error"]

@@ -1,0 +1,59 @@
+/*
+ * Sidebar captions and group-ending dividers for sphinx-subdivided-toctree.
+ *
+ * Two theme scopes ship in this file: the Canonical/Furo production rules and
+ * a basic Ulwazi adaptation. Both key off the `submenu-caption-group-end`
+ * marker the extension adds to the last item of every nonempty captioned
+ * group. Colors and spacing come from each theme's own custom properties,
+ * so no dark-mode override is needed.
+ */
+
+/* Canonical/Furo production rules. */
+.sidebar-tree .toctree-caption .caption {
+    color: color-mix(
+        in srgb,
+        var(--color-sidebar-caption-text) 85%,
+        var(--color-sidebar-background)
+    );
+    margin: 0;
+}
+
+.sidebar-tree li.toctree-caption:not(:first-child) {
+    margin-top: var(--sidebar-item-spacing-vertical);
+}
+
+.sidebar-tree li.submenu-caption-group-end::after {
+    background-color: var(--color-background-border);
+    bottom: 0;
+    content: "";
+    height: 1px;
+    left: var(--sidebar-item-spacing-horizontal);
+    pointer-events: none;
+    position: absolute;
+    right: var(--sidebar-item-spacing-horizontal);
+    z-index: 1;
+}
+
+/* Basic Ulwazi adaptation. The fixed left inset is Ulwazi's $nav-offset-left
+   (19px = 3px indicator + 16px gap), and .p-side-navigation__item already has
+   position: relative in Vanilla, so it is not repeated here. */
+.p-side-navigation--raw-html .toctree-caption .caption {
+    color: var(--vf-color-text-default);
+    margin: 0;
+}
+
+.p-side-navigation--raw-html li.toctree-caption:not(:first-child) {
+    margin-top: 0.5rem;
+}
+
+.p-side-navigation--raw-html li.submenu-caption-group-end::after {
+    background-color: var(--vf-color-border-low-contrast);
+    bottom: 0;
+    content: "";
+    height: 1px;
+    left: 1.1875rem;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    z-index: 1;
+}
