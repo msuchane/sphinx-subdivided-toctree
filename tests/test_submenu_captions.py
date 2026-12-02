@@ -36,7 +36,7 @@ def build_fixture(
         f"{fixture}-{theme}-{builder}-"
         f"{'enabled' if enabled else 'baseline'}{variant}{css_variant}"
     )
-    command = [SPHINX_BUILD, "-b", builder, "-D", "show_warning_types=true"]
+    command = [SPHINX_BUILD, "-b", builder, "-D", "show_warning_types=1"]
     if warnings_as_errors:
         command.append("-W")
     command.extend([str(FIXTURES / fixture), str(output)])

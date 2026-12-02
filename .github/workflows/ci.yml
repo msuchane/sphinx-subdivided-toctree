@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture-tests:
+    name: Python ${{ matrix.python }} / Sphinx ${{ matrix.sphinx }} / MyST ${{ matrix.myst }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.11.5"
+            sphinx: "7.4.7"
+            myst: "4.0.1"
+          - python: "3.12"
+            sphinx: "7.4.7"
+            myst: "4.0.1"
+          - python: "3.13"
+            sphinx: "7.4.7"
+            myst: "4.0.1"
+          - python: "3.14"
+            sphinx: "7.4.7"
+            myst: "4.0.1"
+          - python: "3.14"
+            sphinx: "9.2.0"
+            myst: "5.2.0"
+            # This test intentionally asserts the pinned Sphinx 7.4.7 stack.
+            pytest_args: "--deselect=tests/test_submenu_captions.py::test_ulwazi_fixture_uses_pinned_stack"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[test]' \
+            "sphinx==${{ matrix.sphinx }}" \
+            "myst-parser==${{ matrix.myst }}" \
+            "canonical-sphinx==0.7.1" \
+            "furo==2025.12.19" \
+            "ulwazi==1.0.3" \
+            "sphinx-basic-ng==1.0.0b2"
+      - name: Run the fixture suite
+        env:
+          SPHINX_BUILD: sphinx-build
+        run: python -m pytest -q ${{ matrix.pytest_args }}
+
+  sphinx-floor:
+    name: Python 3.10 / Sphinx 7.1.2 / Canonical/Furo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install the Canonical/Furo test stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . \
+            "sphinx==7.1.2" \
+            "myst-parser==4.0.1" \
+            "canonical-sphinx==0.7.1" \
+            "furo==2025.12.19" \
+            "sphinx-basic-ng==1.0.0b2"
+      # Ulwazi requires Python >=3.11.5, and Sphinx 7.1 predates
+      # show_warning_types. The full fixture suite covers those assertions on
+      # the pinned matrix above; this leg checks the oldest installable stack.
+      - name: Build Canonical/Furo HTML and dirhtml fixtures
+        run: |
+          for builder in html dirhtml; do
+            SUBMENU_CAPTIONS_THEME=canonical NO_COLOR=1 sphinx-build \
+              -b "$builder" -W \
+              tests/fixtures/positive \
+              "${{ runner.temp }}/subdivided-toctree-floor-$builder"
+          done
