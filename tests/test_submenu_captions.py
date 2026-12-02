@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
+from fixture_captions import CHILD_CAPTION, HIDDEN_CAPTION, OMEGA_CAPTION
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SPHINX_BUILD = os.environ.get("SPHINX_BUILD", "sphinx-build")
@@ -123,13 +124,14 @@ POSITIVE_DOCS = [
     "unrelated",
 ]
 
+
 # Source toctree groups of the positive fixture's "guide" branch, in order.
 # Uncaptioned and empty groups render no caption item but still occupy positions.
 POSITIVE_GUIDE_GROUPS = [
     ("Alpha", ["One", "Custom two"]),
     (None, ["Three", "Child", "One"]),
-    ("Omega", ["External example", "Four"]),
-    ("Hidden caption", ["Hidden entry"]),
+    (OMEGA_CAPTION, ["External example", "Four"]),
+    (HIDDEN_CAPTION, ["Hidden entry"]),
     ("Empty caption", []),
 ]
 
@@ -222,7 +224,7 @@ def assert_positive_fixture_groups(sidebar, theme):
     """Assert every caption group of the positive fixture, on every branch."""
     assert_group_end_markers(sidebar, "Alpha", theme, POSITIVE_GUIDE_GROUPS)
     assert_group_end_markers(
-        sidebar, "Child caption", theme, [("Child caption", ["Deep"])]
+        sidebar, CHILD_CAPTION, theme, [(CHILD_CAPTION, ["Deep"])]
     )
     assert_group_end_markers(
         sidebar, "Sibling caption", theme, [("Sibling caption", ["Sibling leaf"])]
@@ -270,7 +272,7 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
             if (anchor := item.find("a", recursive=False)) is not None
         ]
 
-        assert captions == ["Alpha", "Omega", "Hidden caption"]
+        assert captions == ["Alpha", OMEGA_CAPTION, HIDDEN_CAPTION]
         assert links == [
             "One",
             "Custom two",
@@ -282,7 +284,7 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
             "Hidden entry",
         ]
         assert sidebar.find("span", class_="caption-text", string="Empty caption") is None
-        child = sidebar.find("span", class_="caption-text", string="Child caption")
+        child = sidebar.find("span", class_="caption-text", string=CHILD_CAPTION)
         assert child is not None
         child_submenu = child.find_parent("li").parent
         child_items = child_submenu.find_all("li", recursive=False)
@@ -481,15 +483,15 @@ def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
                 "Three",
                 "Child",
                 "One",
-                "Omega",
+                OMEGA_CAPTION,
                 "External example",
                 "Four",
-                "Hidden caption",
+                HIDDEN_CAPTION,
                 "Hidden entry",
             ],
         )
         assert_ulwazi_caption_group(
-            sidebar, "Child caption", ["Child caption", "Deep"]
+            sidebar, CHILD_CAPTION, [CHILD_CAPTION, "Deep"]
         )
         assert_ulwazi_caption_group(
             sidebar, "Sibling caption", ["Sibling caption", "Sibling leaf"]
