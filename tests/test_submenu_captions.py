@@ -35,7 +35,7 @@ def build_fixture(
         f"{fixture}-{theme}-{builder}-"
         f"{'enabled' if enabled else 'baseline'}{variant}{css_variant}"
     )
-    command = [SPHINX_BUILD, "-b", builder]
+    command = [SPHINX_BUILD, "-b", builder, "-D", "show_warning_types=true"]
     if warnings_as_errors:
         command.append("-W")
     command.extend([str(FIXTURES / fixture), str(output)])
@@ -113,21 +113,147 @@ def assert_navigation_unchanged(output, baseline, builder, theme="canonical"):
         )
 
 
+POSITIVE_DOCS = [
+    "index",
+    "guide/index",
+    "guide/one",
+    "guide/child/deep",
+    "guide/hidden",
+    "sibling/leaf",
+    "unrelated",
+]
+
+# Source toctree groups of the positive fixture's "guide" branch, in order.
+# Uncaptioned and empty groups render no caption item but still occupy positions.
+POSITIVE_GUIDE_GROUPS = [
+    ("Alpha", ["One", "Custom two"]),
+    (None, ["Three", "Child", "One"]),
+    ("Omega", ["External example", "Four"]),
+    ("Hidden caption", ["Hidden entry"]),
+    ("Empty caption", []),
+]
+
+
+def document_output_files(root):
+    """Every generated file, minus rebuild metadata that cannot match across builds.
+
+    ``.doctrees`` pickles embed absolute build paths and ``.buildinfo`` hashes the
+    extension-registered ``subdivided_toctree_css`` value, so both differ between
+    otherwise identical builds. Everything else is document output.
+    """
+    return {
+        path.relative_to(root): path.read_bytes()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+        and ".doctrees" not in path.relative_to(root).parts
+        and path.name != ".buildinfo"
+    }
+
+
+def assert_output_byte_identical(output, baseline):
+    """Assert document output is byte-for-byte identical to the baseline."""
+    assert document_output_files(output) == document_output_files(baseline)
+
+
+def entry_anchor(item, theme):
+    """The navigation anchor of a direct list item, per theme structure."""
+    if theme == "ulwazi":
+        nav_item = item.find("div", class_="nav-item", recursive=False)
+        return nav_item.find("a", recursive=False) if nav_item else None
+    return item.find("a", recursive=False)
+
+
+def assert_group_end_markers(sidebar, caption, theme, expected_groups):
+    """Assert caption placement and group-end markers in one navigation list.
+
+    ``expected_groups`` describes the source toctrees rendering this list:
+    one ``(caption or None, [entry link texts])`` per toctree, in source
+    order. An inserted caption item precedes every nonempty captioned group;
+    empty and uncaptioned groups render no caption item. Every nonempty
+    captioned group must carry exactly one ``submenu-caption-group-end``
+    marker, on its last original item; empty and uncaptioned groups carry
+    none. Marked items keep their theme classes.
+    """
+    text = sidebar.find("span", class_="caption-text", string=caption)
+    assert text is not None, f"No caption {caption!r} in sidebar"
+    caption_item = text.find_parent("li")
+    assert caption_item is not None
+    assert "toctree-caption" in caption_item.get("class", [])
+    items = caption_item.parent.find_all("li", recursive=False)
+
+    position = 0
+    for group_caption, entries in expected_groups:
+        if group_caption and entries:
+            item = items[position]
+            assert "toctree-caption" in item.get("class", []), str(item)
+            item_text = item.find("span", class_="caption-text")
+            assert item_text is not None
+            assert item_text.get_text(" ", strip=True) == group_caption
+            position += 1
+        for offset, expected in enumerate(entries):
+            assert position < len(items), f"Missing entry {expected!r}"
+            item = items[position]
+            anchor = entry_anchor(item, theme)
+            assert anchor is not None, str(item)
+            assert anchor.get_text(" ", strip=True) == expected
+            marked = "submenu-caption-group-end" in item.get("class", [])
+            expected_marked = bool(group_caption) and offset == len(entries) - 1
+            assert marked == expected_marked, str(item)
+            if marked:
+                classes = item.get("class", [])
+                if theme == "canonical":
+                    assert any(name.startswith("toctree-l") for name in classes)
+                else:
+                    assert "p-side-navigation__item" in classes
+            position += 1
+    assert position == len(items), [str(item) for item in items[position:]]
+
+
+def assert_root_level_untouched(sidebar):
+    """The root navigation level is never captioned or marked."""
+    root_list = sidebar.find("ul")
+    assert root_list is not None
+    for item in root_list.find_all("li", recursive=False):
+        assert "toctree-caption" not in item.get("class", []), str(item)
+        assert "submenu-caption-group-end" not in item.get("class", []), str(item)
+
+
+def assert_positive_fixture_groups(sidebar, theme):
+    """Assert every caption group of the positive fixture, on every branch."""
+    assert_group_end_markers(sidebar, "Alpha", theme, POSITIVE_GUIDE_GROUPS)
+    assert_group_end_markers(
+        sidebar, "Child caption", theme, [("Child caption", ["Deep"])]
+    )
+    assert_group_end_markers(
+        sidebar, "Sibling caption", theme, [("Sibling caption", ["Sibling leaf"])]
+    )
+    assert_root_level_untouched(sidebar)
+
+
+def assert_sidebar_reduces_to_baseline(sidebar, baseline_sidebar):
+    """Removing the generated caption items and marker classes reproduces the
+    disabled-extension navigation byte for byte."""
+    for item in sidebar.select("li.toctree-caption"):
+        item.decompose()
+    for item in sidebar.select("li.submenu-caption-group-end"):
+        item["class"] = [
+            name
+            for name in item.get("class", [])
+            if name != "submenu-caption-group-end"
+        ]
+        if not item["class"]:
+            del item["class"]
+    assert str(sidebar) == str(baseline_sidebar)
+
+
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
 def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
     output, _ = build_fixture(
         "positive", builder, tmp_path, warnings_as_errors=True
     )
+    baseline, _ = build_fixture("positive", builder, tmp_path, enabled=False)
 
-    for docname in [
-        "index",
-        "guide/index",
-        "guide/one",
-        "guide/child/deep",
-        "guide/hidden",
-        "sibling/leaf",
-        "unrelated",
-    ]:
+    for docname in POSITIVE_DOCS:
         sidebar = read_sidebar(output, builder, docname)
         alpha = sidebar.find("span", class_="caption-text", string="Alpha")
         assert alpha is not None
@@ -171,6 +297,16 @@ def test_positive_fixture_inserts_captions_without_warnings(builder, tmp_path):
                 assert item.find("a") is None
                 assert item.find("ul") is None
 
+        # All original navigation state survives: the article body matches the
+        # baseline and removing the generated caption items and marker classes
+        # reproduces the disabled-extension navigation byte for byte.
+        assert read_article(output, builder, docname) == read_article(
+            baseline, builder, docname
+        )
+        assert_sidebar_reduces_to_baseline(
+            sidebar, read_sidebar(baseline, builder, docname)
+        )
+
 
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
 def test_positive_fixture_adds_group_end_markers(builder, tmp_path):
@@ -178,15 +314,7 @@ def test_positive_fixture_adds_group_end_markers(builder, tmp_path):
         "positive", builder, tmp_path, warnings_as_errors=True
     )
 
-    for docname in [
-        "index",
-        "guide/index",
-        "guide/one",
-        "guide/child/deep",
-        "guide/hidden",
-        "sibling/leaf",
-        "unrelated",
-    ]:
+    for docname in POSITIVE_DOCS:
         sidebar = read_sidebar(output, builder, docname)
         alpha = sidebar.find("span", class_="caption-text", string="Alpha")
         assert alpha is not None
@@ -241,6 +369,10 @@ def test_positive_fixture_adds_group_end_markers(builder, tmp_path):
                 text = anchor.get_text(" ", strip=True)
                 if text in ("Three", "Child"):
                     assert "submenu-caption-group-end" not in item.get("class", [])
+
+        # Every group in every navigation list: exactly one marker on the last
+        # item of each nonempty captioned group, none anywhere else.
+        assert_positive_fixture_groups(sidebar, "canonical")
 
 
 def read_article(output, builder, docname):
@@ -402,13 +534,7 @@ def test_ulwazi_positive_fixture_preserves_navigation_body_and_breadcrumbs(
         assert read_article(output, builder, docname) == read_article(
             baseline, builder, docname
         )
-        for item in generated:
-            item.decompose()
-        for item in sidebar.select("li.submenu-caption-group-end"):
-            item["class"] = [
-                c for c in item.get("class", []) if c != "submenu-caption-group-end"
-            ]
-        assert str(sidebar) == str(baseline_sidebar)
+        assert_sidebar_reduces_to_baseline(sidebar, baseline_sidebar)
 
     breadcrumbs = read_breadcrumb_map(output, builder)
     assert breadcrumbs == read_breadcrumb_map(baseline, builder)
@@ -455,6 +581,10 @@ def test_ulwazi_positive_fixture_adds_group_end_markers(builder, tmp_path):
             assert "submenu-caption-group-end" in classes
             assert "p-side-navigation__item" in classes
 
+        # Every group in every navigation list: exactly one marker on the last
+        # item of each nonempty captioned group, none anywhere else.
+        assert_positive_fixture_groups(sidebar, "ulwazi")
+
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
 @pytest.mark.parametrize("builder", ["html", "dirhtml"])
@@ -467,12 +597,19 @@ def test_mismatched_entry_count_warns_and_leaves_navigation_unchanged(
     baseline, _ = build_fixture(
         "mismatched", builder, tmp_path, enabled=False, mode="remove", theme=theme
     )
+    no_css, _ = build_fixture(
+        "mismatched", builder, tmp_path, mode="remove", theme=theme, css=False
+    )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "expected 5 direct navigation entries, found 4" in warning
     assert "left unchanged" in warning
+    assert "[subdivided_toctree.alignment]" in warning
     assert_navigation_unchanged(output, baseline, builder, theme)
+    # Without the bundled stylesheet the entire build is byte-for-byte
+    # identical to the disabled-extension baseline.
+    assert_output_byte_identical(no_css, baseline)
 
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
@@ -491,12 +628,17 @@ def test_missing_direct_list_warns_and_leaves_navigation_unchanged(
         mode="remove-list",
         theme=theme,
     )
+    no_css, _ = build_fixture(
+        "mismatched", builder, tmp_path, mode="remove-list", theme=theme, css=False
+    )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "nonempty source entries but no direct navigation list" in warning
     assert "left unchanged" in warning
+    assert "[subdivided_toctree.alignment]" in warning
     assert_navigation_unchanged(output, baseline, builder, theme)
+    assert_output_byte_identical(no_css, baseline)
 
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
@@ -508,13 +650,37 @@ def test_ambiguous_navigation_warns_and_leaves_every_occurrence_unchanged(
     baseline, _ = build_fixture(
         "ambiguous", builder, tmp_path, enabled=False, theme=theme
     )
+    no_css, _ = build_fixture(
+        "ambiguous", builder, tmp_path, theme=theme, css=False
+    )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
     assert "ambiguous navigation inclusion" in warning
     assert "2 matching items" in warning
     assert "left unchanged" in warning
+    assert "[subdivided_toctree.ambiguous]" in warning
     assert_navigation_unchanged(output, baseline, builder, theme)
+    assert_output_byte_identical(no_css, baseline)
+
+
+@pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
+def test_latex_output_unchanged_and_bundled_css_absent(theme, tmp_path):
+    """Enabling the extension does not alter LaTeX document output.
+
+    The bundled stylesheet is an HTML-only convenience: even with the CSS
+    config left at its default, LaTeX builds stay warning-free under ``-W``,
+    neither copy any stylesheet (bundled or otherwise) nor reference one.
+    """
+    output, _ = build_fixture(
+        "positive", "latex", tmp_path, warnings_as_errors=True, theme=theme
+    )
+    baseline, _ = build_fixture(
+        "positive", "latex", tmp_path, enabled=False, theme=theme
+    )
+
+    assert_output_byte_identical(output, baseline)
+    assert list(output.rglob("*.css")) == []
 
 
 @pytest.mark.parametrize("theme", ["canonical", "ulwazi"])
@@ -528,6 +694,9 @@ def test_mismatched_entry_warns_and_leaves_navigation_unchanged(
     baseline, _ = build_fixture(
         "mismatched", builder, tmp_path, enabled=False, mode="rewrite", theme=theme
     )
+    no_css, _ = build_fixture(
+        "mismatched", builder, tmp_path, mode="rewrite", theme=theme, css=False
+    )
 
     warning = result.stdout + result.stderr
     assert "guide/index" in warning
@@ -535,4 +704,6 @@ def test_mismatched_entry_warns_and_leaves_navigation_unchanged(
     assert "guide/two" in warning
     assert "unexpected" in warning
     assert "left unchanged" in warning
+    assert "[subdivided_toctree.alignment]" in warning
     assert_navigation_unchanged(output, baseline, builder, theme)
+    assert_output_byte_identical(no_css, baseline)
