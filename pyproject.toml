@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphinx-subdivided-toctree"
+version = "0.1.0"
+description = "Native nested toctree captions and group dividers for Sphinx HTML sidebars."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "Marek Suchánek" },
+]
+keywords = ["sphinx", "extension", "toctree", "sidebar", "navigation", "captions"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Extension",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Documentation :: Sphinx",
+]
+dependencies = [
+    "sphinx>=7.1,<10",
+    "beautifulsoup4>=4.12",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "myst-parser",
+    "canonical-sphinx",
+    "furo",
+    "ulwazi",
+    "sphinx-basic-ng",
+]
+dev = [
+    "sphinx-subdivided-toctree[test]",
+    "build",
+    "playwright",
+]
+
+[project.urls]
+Repository = "https://github.com/msuchane/sphinx-subdivided-toctree"
+Issues = "https://github.com/msuchane/sphinx-subdivided-toctree/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sphinx_subdivided_toctree = ["static/*.css"]

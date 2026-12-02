@@ -1,0 +1,73 @@
+sphinx-subdivided-toctree
+=========================
+
+Copyright (C) 2026 Marek Suchánek
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation, version 3 of the License only (GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+
+Provenance and attribution
+--------------------------
+
+The implementation originated as an integral part of this extension
+effort. During development it was temporarily exercised in the
+`unified-ubuntu-documentation` project (branch `submenu-captions`) as a
+testing site, where it lived as the local extension
+`docs/_ext/submenu_captions.py` together with caption-specific rules in
+`docs/_static/css/custom.css` and tests in
+`tests/test_submenu_captions.py`.
+
+Source references for that development history, in the
+`unified-ubuntu-documentation` repository:
+
+- `docs/_ext/submenu_captions.py`, commits
+  `65b3a2f6b5c88773cf4f7e49d577cb07c1a85ed3`,
+  `73230e248ee457d040fa921f4d4d173d334815bb`, and
+  `08c713515d3eb784f555b939bd541737cc1e330b`.
+- `tests/test_submenu_captions.py`, commits
+  `65b3a2f6b5c88773cf4f7e49d577cb07c1a85ed3` and
+  `50fdae3437e69ff4429c388613d89005f775a6f9`.
+- Caption-specific CSS at `docs/_static/css/custom.css` (lines 171-196),
+  from commits `75114042b894a9e07ad3f3e5ea616a9219e017e9` and
+  `08c713515d3eb784f555b939bd541737cc1e330b`.
+
+All of the above commits were authored by Marek Suchánek.
+
+The `unified-ubuntu-documentation` repository as a whole is licensed
+under Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0); see its root `LICENSE` at commit
+`08c713515d3eb784f555b939bd541737cc1e330b`. The extracted
+implementation, tests, and caption-specific CSS listed above are
+therefore treated as BY-SA-covered material.
+
+
+Modification and relicensing notices
+------------------------------------
+
+- 2026-12-02: Consolidated the local `submenu_captions` extension, its
+  caption-specific CSS, and its tests from `unified-ubuntu-documentation`
+  into this standalone package, renamed the extension to
+  `sphinx_subdivided_toctree`, renamed warning type/subtype namespaces
+  from `submenu_captions` to `subdivided_toctree`, and added the
+  group-ending divider treatment (`submenu-caption-group-end`).
+
+- 2026-12-02: Relicensed the consolidated work under GPL-3.0-only.
+  Creative Commons designates GPLv3 as a BY-SA 4.0 Compatible License
+  (one-way), so this relicensing is a permitted outbound route for the
+  BY-SA-covered adapted material. This selection does not erase the
+  BY-SA provenance recorded above: attribution to the original author
+  and source references are preserved, and the modification notices in
+  this file satisfy the BY-SA 4.0 section 3(a)(1)(B) indication of
+  modified material. Recipients receive this work under GPL-3.0-only;
+  the original BY-SA 4.0 material remains available from the source
+  repository under its own terms.
