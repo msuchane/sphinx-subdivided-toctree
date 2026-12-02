@@ -1,0 +1,37 @@
+/*
+  Prototype: 1px group-ending divider for Ulwazi captioned toctree groups.
+
+  Adapted from Canonical's custom.css lines ~171-196.
+  Uses Vanilla CSS variables instead of Canonical theme variables.
+*/
+
+/* Caption styling - match Ulwazi's existing caption styles */
+.p-side-navigation--raw-html .toctree-caption .caption {
+    color: var(--vf-color-text-default);
+    margin: 0;
+}
+
+/* Add top margin to captions that follow another group */
+.p-side-navigation--raw-html li.toctree-caption:not(:first-child) {
+    margin-top: 0.5rem;
+}
+
+/* Group-ending divider: 1px line after the last item of each captioned group.
+   Note: .p-side-navigation__item already has position:relative in Vanilla,
+   so we don't need to add it here. */
+.p-side-navigation--raw-html li.submenu-caption-group-end::after {
+    background-color: var(--vf-color-border-low-contrast);
+    bottom: 0;
+    content: "";
+    height: 1px;
+    left: 1.1875rem; /* $nav-offset-left: 19px = 3px indicator + 16px gap */
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    z-index: 1;
+}
+
+/* Dark mode support */
+body.is-dark .p-side-navigation--raw-html li.submenu-caption-group-end::after {
+    background-color: var(--vf-color-border-low-contrast);
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ulwazi Divider Prototype Test</title>
+    <link rel="stylesheet" href="prototype-output/_static/css/vanilla-main.css">
+    <link rel="stylesheet" href="prototype-output/_static/css/sidenav.css">
+    <link rel="stylesheet" href="prototype-output/_static/css/default.css">
+    <link rel="stylesheet" href="prototype-divider.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Ubuntu, Arial, sans-serif;
+        }
+        .test-container {
+            display: flex;
+            gap: 40px;
+        }
+        .test-case {
+            flex: 1;
+        }
+        .test-case h2 {
+            margin-top: 0;
+        }
+        nav {
+            width: 300px;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Ulwazi Caption Group Divider Prototype</h1>
+
+    <div class="test-container">
+        <div class="test-case">
+            <h2>Light Mode</h2>
+            <nav class="p-side-navigation--raw-html" aria-label="Test navigation">
+                <ul class="p-side-navigation__list">
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">Alpha</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">One</a>
+                        </div>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Two</a>
+                        </div>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Three</a>
+                        </div>
+                    </li>
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">Omega</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Four</a>
+                        </div>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Five</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="test-case">
+            <h2>Dark Mode</h2>
+            <div class="is-dark" style="background: #262626; padding: 10px;">
+                <nav class="p-side-navigation--raw-html" aria-label="Test navigation dark">
+                    <ul class="p-side-navigation__list">
+                        <li class="toctree-caption p-side-navigation__item">
+                            <p class="caption" role="heading">
+                                <span class="caption-text">Alpha</span>
+                            </p>
+                        </li>
+                        <li class="toctree-l2 p-side-navigation__item">
+                            <div class="nav-item">
+                                <a class="reference internal p-side-navigation__link" href="#">One</a>
+                            </div>
+                        </li>
+                        <li class="toctree-l2 p-side-navigation__item">
+                            <div class="nav-item">
+                                <a class="reference internal p-side-navigation__link" href="#">Two</a>
+                            </div>
+                        </li>
+                        <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                            <div class="nav-item">
+                                <a class="reference internal p-side-navigation__link" href="#">Three</a>
+                            </div>
+                        </li>
+                        <li class="toctree-caption p-side-navigation__item">
+                            <p class="caption" role="heading">
+                                <span class="caption-text">Omega</span>
+                            </p>
+                        </li>
+                        <li class="toctree-l2 p-side-navigation__item">
+                            <div class="nav-item">
+                                <a class="reference internal p-side-navigation__link" href="#">Four</a>
+                            </div>
+                        </li>
+                        <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                            <div class="nav-item">
+                                <a class="reference internal p-side-navigation__link" href="#">Five</a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="test-case">
+            <h2>Long Caption</h2>
+            <nav class="p-side-navigation--raw-html" aria-label="Test navigation long">
+                <ul class="p-side-navigation__list">
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">This is a very long caption that should wrap to multiple lines</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">One</a>
+                        </div>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Two</a>
+                        </div>
+                    </li>
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">Short</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Three</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <div class="test-container" style="margin-top: 40px;">
+        <div class="test-case">
+            <h2>Nested Groups</h2>
+            <nav class="p-side-navigation--raw-html" aria-label="Test navigation nested">
+                <ul class="p-side-navigation__list">
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">Parent Group</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item has-children">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Parent Item</a>
+                        </div>
+                        <ul class="p-side-navigation__list">
+                            <li class="toctree-caption p-side-navigation__item">
+                                <p class="caption" role="heading">
+                                    <span class="caption-text">Child Group</span>
+                                </p>
+                            </li>
+                            <li class="toctree-l3 p-side-navigation__item">
+                                <div class="nav-item">
+                                    <a class="reference internal p-side-navigation__link" href="#">Child One</a>
+                                </div>
+                            </li>
+                            <li class="toctree-l3 p-side-navigation__item submenu-caption-group-end">
+                                <div class="nav-item">
+                                    <a class="reference internal p-side-navigation__link" href="#">Child Two</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Parent Last</a>
+                        </div>
+                    </li>
+                    <li class="toctree-caption p-side-navigation__item">
+                        <p class="caption" role="heading">
+                            <span class="caption-text">Next Group</span>
+                        </p>
+                    </li>
+                    <li class="toctree-l2 p-side-navigation__item submenu-caption-group-end">
+                        <div class="nav-item">
+                            <a class="reference internal p-side-navigation__link" href="#">Next Item</a>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</body>
+</html>
