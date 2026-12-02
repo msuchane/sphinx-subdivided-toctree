@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from bs4 import BeautifulSoup
-from test_submenu_captions import build_fixture, output_file, read_sidebar
+from test_subdivided_toctree import build_fixture, output_file, read_sidebar
 
 import sphinx_subdivided_toctree
 

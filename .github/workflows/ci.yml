@@ -32,7 +32,7 @@ jobs:
             sphinx: "9.2.0"
             myst: "5.2.0"
             # This test intentionally asserts the pinned Sphinx 7.4.7 stack.
-            pytest_args: "--deselect=tests/test_submenu_captions.py::test_ulwazi_fixture_uses_pinned_stack"
+            pytest_args: "--deselect=tests/test_subdivided_toctree.py::test_ulwazi_fixture_uses_pinned_stack"
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4

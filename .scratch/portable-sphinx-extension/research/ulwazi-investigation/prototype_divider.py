@@ -5,13 +5,6 @@ This is a throwaway prototype for Wayfinder planning. Do not commit.
 
 from __future__ import annotations
 
-import os
-import sys
-from pathlib import Path
-
-# Add the extension to the path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "_ext"))
-
 from bs4 import BeautifulSoup
 from sphinx import addnodes
 from sphinx.application import Sphinx

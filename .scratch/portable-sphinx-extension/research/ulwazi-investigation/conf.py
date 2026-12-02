@@ -1,15 +1,18 @@
-import os
 import sys
 from pathlib import Path
 
-# Add the prototype extension and the original extension
+# Add the prototype extension
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "docs" / "_ext"))
 
 project = "Positive submenu captions fixture - Prototype"
 root_doc = "index"
 source_suffix = {".md": "markdown"}
-extensions = ["myst_parser", "ulwazi", "submenu_captions", "prototype_divider"]
+extensions = [
+    "myst_parser",
+    "ulwazi",
+    "sphinx_subdivided_toctree",
+    "prototype_divider",
+]
 
 html_theme = "ulwazi"
 notfound_enabled = False
