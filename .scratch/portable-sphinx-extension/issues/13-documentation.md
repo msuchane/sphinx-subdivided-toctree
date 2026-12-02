@@ -6,13 +6,13 @@
 
 **Status:** ready-for-agent
 
-- [ ] Installation from GitHub, including a full-commit requirement example
-- [ ] Activation instructions (`extensions = ["sphinx_subdivided_toctree"]`)
-- [ ] Default `subdivided_toctree_css = True` setting documented
-- [ ] A native non-root MyST `:caption:` example
-- [ ] Supported caption/group behavior and fail-closed warnings explained
-- [ ] Theme/builder compatibility actually exercised by CI (no untested claims)
-- [ ] CSS opt-out (`subdivided_toctree_css = False`) and structural classes available to custom themes
-- [ ] GPL-3.0-only licensing and provenance notice
-- [ ] Limitation that conditional/transformed navigation is unsupported unless strict alignment succeeds
-- [ ] No claim of arbitrary theme or toctree-transforming-extension support
+- [x] Installation from GitHub, including a full-commit requirement example
+- [x] Activation instructions (`extensions = ["sphinx_subdivided_toctree"]`)
+- [x] Default `subdivided_toctree_css = True` setting documented
+- [x] A native non-root MyST `:caption:` example
+- [x] Supported caption/group behavior and fail-closed warnings explained
+- [x] Theme/builder compatibility actually exercised by CI (no untested claims)
+- [x] CSS opt-out (`subdivided_toctree_css = False`) and structural classes available to custom themes
+- [x] GPL-3.0-only licensing and provenance notice
+- [x] Limitation that conditional/transformed navigation is unsupported unless strict alignment succeeds
+- [x] No claim of arbitrary theme or toctree-transforming-extension support
