@@ -6,12 +6,12 @@
 
 **Status:** ready-for-agent
 
-- [ ] sdist builds successfully
-- [ ] Wheel builds successfully
-- [ ] Both distributions include Python code, CSS, LICENSE, NOTICE, and README metadata
-- [ ] Wheel installs into an isolated environment
-- [ ] A fixture runs successfully against the isolated wheel installation
-- [ ] Byte-compilation passes
-- [ ] Formatting/linting passes (if configured)
-- [ ] `git diff --check` passes
+- [x] sdist builds successfully
+- [x] Wheel builds successfully
+- [x] Both distributions include Python code, CSS, LICENSE, NOTICE, and README metadata
+- [x] Wheel installs into an isolated environment
+- [x] A fixture runs successfully against the isolated wheel installation
+- [x] Byte-compilation passes
+- [x] Formatting/linting passes (if configured)
+- [x] `git diff --check` passes
 - [ ] `git+https` installation tested only after the selected commit is public (deferred to ticket 11)
