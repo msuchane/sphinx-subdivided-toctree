@@ -194,6 +194,12 @@ def check_divider(item, theme):
     return metrics
 
 
+def check_no_divider(item):
+    expect(item).to_be_visible()
+    content = item.evaluate("element => getComputedStyle(element, '::after').content")
+    assert content in ("none", "normal")
+
+
 def check_divider_before(item, following, theme):
     metrics = check_divider(item, theme)
     following_box = following.bounding_box()
@@ -213,8 +219,16 @@ def check_dividers(page, theme):
     nav = page.locator(THEMES[theme]["sidebar"])
     markers = nav.locator("li.submenu-caption-group-end:visible")
     expect(markers).to_have_count(5)
-    for index in range(markers.count()):
-        check_divider(markers.nth(index), theme)
+
+    dividers = nav.locator("li.submenu-caption-group-end:not(:last-child):visible")
+    expect(dividers).to_have_count(2)
+    for index in range(dividers.count()):
+        check_divider(dividers.nth(index), theme)
+
+    final_markers = nav.locator("li.submenu-caption-group-end:last-child:visible")
+    expect(final_markers).to_have_count(3)
+    for index in range(final_markers.count()):
+        check_no_divider(final_markers.nth(index))
 
     # Omega and Hidden caption are adjacent captioned groups. Four's divider
     # must remain between the final Omega entry and the following caption.
@@ -224,12 +238,8 @@ def check_dividers(page, theme):
     expect(following).to_have_text(HIDDEN_CAPTION)
     check_divider_before(four, following, theme)
 
-    # Dividers align with native caption text at both nesting levels. Ulwazi's
-    # caption padding and divider inset both remain 1.1875rem at deeper levels.
+    # Ulwazi's caption padding and divider inset both remain 1.1875rem.
     check_caption_divider_alignment(nav, OMEGA_CAPTION, four, theme)
-    deep = branch(nav, "Deep")
-    expect(deep).to_have_class(re.compile("toctree-l3"))
-    check_caption_divider_alignment(nav, CHILD_CAPTION, deep, theme)
 
 
 def set_color_scheme(page, theme, scheme):
@@ -302,8 +312,7 @@ def check_current_indicator(page, theme):
         )
         assert indicator["style"] == "absolute"
     assert indicator["width"] == (2 if theme == "canonical" else 3)
-    metrics = check_divider(item, theme)
-    assert metrics["left"] > indicator["width"]
+    check_no_divider(item)
 
 
 def check_long_captions(page, theme):
@@ -319,16 +328,11 @@ def check_long_captions(page, theme):
 
     check_caption_layout(page, theme, EXPANDED_CAPTIONS)
 
-    for text, final_entry in [
-        (OMEGA_CAPTION, "Four"),
-        (HIDDEN_CAPTION, "Hidden entry"),
-        (CHILD_CAPTION, "Deep"),
-    ]:
-        caption_box = caption(nav, text).bounding_box()
-        assert caption_box is not None
-        metrics = check_divider(branch(nav, final_entry), theme)
-        divider_top = metrics["itemBottom"] - metrics["height"]
-        assert caption_box["y"] + caption_box["height"] <= divider_top
+    caption_box = caption(nav, OMEGA_CAPTION).bounding_box()
+    assert caption_box is not None
+    metrics = check_divider(branch(nav, "Four"), theme)
+    divider_top = metrics["itemBottom"] - metrics["height"]
+    assert caption_box["y"] + caption_box["height"] <= divider_top
 
     check_divider_before(
         branch(nav, "Four"), caption(nav, HIDDEN_CAPTION), theme

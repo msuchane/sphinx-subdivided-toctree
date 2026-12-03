@@ -1,10 +1,11 @@
 /*
- * Sidebar captions and group-ending dividers for sphinx-subdivided-toctree.
+ * Sidebar captions and between-group dividers for sphinx-subdivided-toctree.
  *
  * Two theme scopes ship in this file: the Canonical/Furo production rules and
  * a basic Ulwazi adaptation. Both key off the `submenu-caption-group-end`
  * marker the extension adds to the last item of every nonempty captioned
- * group. Colors and spacing come from each theme's own custom properties,
+ * group. A following sibling is required so the final group has no trailing
+ * divider. Colors and spacing come from each theme's own custom properties,
  * so no dark-mode override is needed.
  */
 
@@ -22,7 +23,7 @@
     margin-top: var(--sidebar-item-spacing-vertical);
 }
 
-.sidebar-tree li.submenu-caption-group-end::after {
+.sidebar-tree li.submenu-caption-group-end:not(:last-child)::after {
     background-color: var(--color-background-border);
     bottom: 0;
     content: "";
@@ -46,7 +47,7 @@
     margin-top: 0.5rem;
 }
 
-.p-side-navigation--raw-html li.submenu-caption-group-end::after {
+.p-side-navigation--raw-html li.submenu-caption-group-end:not(:last-child)::after {
     background-color: var(--vf-color-border-low-contrast);
     bottom: 0;
     content: "";

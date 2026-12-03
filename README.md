@@ -5,8 +5,8 @@ Native nested toctree captions and group dividers for Sphinx HTML sidebars.
 This Sphinx extension renders native, non-root toctree `:caption:` labels as
 caption groups inside the left global navigation. It also marks the last item
 in each nonempty captioned group with a structural class so themes can draw a
-group-ending divider. Bundled CSS provides the selected presentation for the
-Canonical/Furo and Ulwazi themes.
+group-ending divider. Bundled CSS draws dividers between toctree groups, without
+a trailing rule after the final group, for the Canonical/Furo and Ulwazi themes.
 
 ## Installation
 

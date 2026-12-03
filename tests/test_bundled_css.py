@@ -26,7 +26,7 @@ CANONICAL_FURO_RULES = """\
     margin-top: var(--sidebar-item-spacing-vertical);
 }
 
-.sidebar-tree li.submenu-caption-group-end::after {
+.sidebar-tree li.submenu-caption-group-end:not(:last-child)::after {
     background-color: var(--color-background-border);
     bottom: 0;
     content: "";
@@ -50,7 +50,7 @@ ULWAZI_RULES = """\
     margin-top: 0.5rem;
 }
 
-.p-side-navigation--raw-html li.submenu-caption-group-end::after {
+.p-side-navigation--raw-html li.submenu-caption-group-end:not(:last-child)::after {
     background-color: var(--vf-color-border-low-contrast);
     bottom: 0;
     content: "";
