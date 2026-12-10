@@ -17,7 +17,7 @@ so that repeated installations use the same source.
 For example, add this requirement to your project's requirements file:
 
 ```text
-sphinx-subdivided-toctree @ git+https://github.com/msuchane/sphinx-subdivided-toctree.git@0365d1d3ea2689e266968e759f770f7306acf740
+sphinx-subdivided-toctree @ git+https://github.com/msuchane/sphinx-subdivided-toctree.git@8a02c1812ab83161903b76ce4ce39337b1e2b36d
 ```
 
 Replace the example SHA with the full commit SHA that your project has selected
